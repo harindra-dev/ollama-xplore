@@ -1,0 +1,83 @@
+<!-- Chat Container -->
+<div class="chat-container">
+  <!-- Ollama Status Check -->
+  <app-ollama-status></app-ollama-status>
+
+  <!-- Model Selection -->
+  <div class="model-selection">
+    <label for="model-select">Model:</label>
+    <select
+      id="model-select"
+      [disabled]="isGenerating()"
+      [ngModel]="selectedModel()"
+      (ngModelChange)="onModelChange($event)"
+    >
+      <option *ngFor="let model of availableModels()" [value]="model">
+        {{ model }}
+      </option>
+    </select>
+    <button
+      class="clear-button"
+      (click)="clearChat()"
+      [disabled]="!hasMessages() || isGenerating()"
+    >
+      Clear Chat
+    </button>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error()" class="error-message">
+    {{ error() }}
+  </div>
+
+  <!-- Messages Display -->
+  <div class="messages-container" #messageContainer>
+    <div *ngIf="!hasMessages()" class="empty-state">
+      <p>Send a message to start chatting with Ollama</p>
+    </div>
+
+    <div
+      *ngFor="let message of messages()"
+      class="message"
+      [ngClass]="message.role"
+    >
+      <div class="message-header">
+        <span class="role">{{
+          message.role === "user" ? "You" : "Ollama"
+        }}</span>
+        <span class="timestamp">{{
+          message.timestamp | date : "shortTime"
+        }}</span>
+      </div>
+      <div class="message-content">
+        <p *ngIf="!message.isLoading" [innerHTML]="message.content | nl2br"></p>
+        <div *ngIf="message.isLoading" class="loading-indicator">
+          <span>Thinking</span>
+          <span class="dot-1">.</span>
+          <span class="dot-2">.</span>
+          <span class="dot-3">.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <div class="input-container">
+    <textarea
+      #userInput
+      [ngModel]="userMessage()"
+      (ngModelChange)="userMessage.set($event)"
+      placeholder="Type your message here..."
+      [disabled]="isGenerating()"
+      (keydown.enter)="$event.preventDefault(); sendMessage()"
+    >
+    </textarea>
+    <button
+      (click)="sendMessage()"
+      [disabled]="!userMessage() || isGenerating() || !selectedModel()"
+    >
+      <span *ngIf="!isGenerating()">Send</span>
+      <span *ngIf="isGenerating()">Generating...</span>
+    </button>
+  </div>
+</div>
